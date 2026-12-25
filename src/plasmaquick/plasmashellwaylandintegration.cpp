@@ -8,13 +8,16 @@
 
 #include <QGuiApplication>
 #include <QPlatformSurfaceEvent>
+#if PLASMA_WITH_WAYLAND
 #include <QWaylandClientExtensionTemplate>
+#endif
 #include <QWindow>
 
 #include <qpa/qplatformwindow_p.h>
 
 #include <KWindowSystem>
 
+#if PLASMA_WITH_WAYLAND
 class PlasmaShellManager : public QWaylandClientExtensionTemplate<PlasmaShellManager>, public QtWayland::org_kde_plasma_shell
 {
 public:
@@ -37,20 +40,25 @@ public:
         destroy();
     }
 };
+#endif
 
 class WaylandIntegrationSingleton
 {
 public:
     WaylandIntegrationSingleton();
+    #if PLASMA_WITH_WAYLAND
     std::unique_ptr<PlasmaShellManager> shellManager;
+    #endif
     QHash<QWindow *, PlasmaShellWaylandIntegration *> windows;
 };
 
 WaylandIntegrationSingleton::WaylandIntegrationSingleton()
 {
+#if PLASMA_WITH_WAYLAND
     if (KWindowSystem::isPlatformWayland()) {
         shellManager = std::make_unique<PlasmaShellManager>();
     }
+#endif
 }
 
 Q_GLOBAL_STATIC(WaylandIntegrationSingleton, s_waylandIntegration)
@@ -71,7 +79,9 @@ public:
     QtWayland::org_kde_plasma_surface::role m_role = QtWayland::org_kde_plasma_surface::role_normal;
     bool m_takesFocus = false;
     bool m_openUnderCursor = false;
+    #if PLASMA_WITH_WAYLAND
     std::unique_ptr<PlasmaShellSurface> m_shellSurface;
+    #endif
 };
 
 PlasmaShellWaylandIntegrationPrivate::PlasmaShellWaylandIntegrationPrivate(PlasmaShellWaylandIntegration *integration, QWindow *window)
@@ -82,6 +92,10 @@ PlasmaShellWaylandIntegrationPrivate::PlasmaShellWaylandIntegrationPrivate(Plasm
 
 void PlasmaShellWaylandIntegrationPrivate::platformSurfaceCreated(QWindow *window)
 {
+    #if !PLASMA_WITH_WAYLAND
+    Q_UNUSED(window);
+    return;
+    #else
     auto waylandWindow = window->nativeInterface<QNativeInterface::Private::QWaylandWindow>();
     if (!waylandWindow) { // It may be null, e.g. when called within KWin
         return;
@@ -91,10 +105,14 @@ void PlasmaShellWaylandIntegrationPrivate::platformSurfaceCreated(QWindow *windo
     if (waylandWindow->surface()) {
         surfaceCreated();
     }
+    #endif
 }
 
 void PlasmaShellWaylandIntegrationPrivate::surfaceCreated()
 {
+    #if !PLASMA_WITH_WAYLAND
+    return;
+    #else
     struct wl_surface *surface = nullptr;
     if (!s_waylandIntegration->shellManager || !s_waylandIntegration->shellManager->isActive()) {
         return;
@@ -122,11 +140,16 @@ void PlasmaShellWaylandIntegrationPrivate::surfaceCreated()
             m_shellSurface->open_under_cursor();
         }
     }
+    #endif
 }
 
 void PlasmaShellWaylandIntegrationPrivate::surfaceDestroyed()
 {
-    m_shellSurface.reset();
+#if !PLASMA_WITH_WAYLAND
+    return;
+#else
+     m_shellSurface.reset();
+#endif
 }
 
 PlasmaShellWaylandIntegration *PlasmaShellWaylandIntegration::get(QWindow *window)
@@ -172,6 +195,7 @@ bool PlasmaShellWaylandIntegration::eventFilter(QObject *watched, QEvent *event)
 
 void PlasmaShellWaylandIntegration::setPosition(const QPoint &position)
 {
+    #if PLASMA_WITH_WAYLAND
     if (position == d->m_position) {
         return;
     }
@@ -180,6 +204,7 @@ void PlasmaShellWaylandIntegration::setPosition(const QPoint &position)
     if (d->m_shellSurface) {
         d->m_shellSurface->set_position(d->m_position->x(), d->m_position->y());
     }
+    #endif
 }
 
 void PlasmaShellWaylandIntegration::setPanelBehavior(QtWayland::org_kde_plasma_surface::panel_behavior panelBehavior)
@@ -188,9 +213,11 @@ void PlasmaShellWaylandIntegration::setPanelBehavior(QtWayland::org_kde_plasma_s
         return;
     }
     d->m_panelBehavior = panelBehavior;
+    #if PLASMA_WITH_WAYLAND
     if (d->m_shellSurface) {
         d->m_shellSurface->set_panel_behavior(panelBehavior);
     }
+    #endif
 }
 
 void PlasmaShellWaylandIntegration::setRole(QtWayland::org_kde_plasma_surface::role role)
@@ -199,9 +226,11 @@ void PlasmaShellWaylandIntegration::setRole(QtWayland::org_kde_plasma_surface::r
         return;
     }
     d->m_role = role;
+    #if PLASMA_WITH_WAYLAND
     if (d->m_shellSurface) {
         d->m_shellSurface->set_role(role);
     }
+    #endif
 }
 
 void PlasmaShellWaylandIntegration::setTakesFocus(bool takesFocus)
@@ -211,9 +240,11 @@ void PlasmaShellWaylandIntegration::setTakesFocus(bool takesFocus)
     }
     d->m_takesFocus = takesFocus;
     d->m_window->setProperty("_q_showWithoutActivating", !d->m_takesFocus);
+    #if PLASMA_WITH_WAYLAND
     if (d->m_shellSurface) {
         d->m_shellSurface->set_panel_takes_focus(takesFocus);
     }
+    #endif
 }
 
 void PlasmaShellWaylandIntegration::openUnderCursor()
@@ -222,10 +253,11 @@ void PlasmaShellWaylandIntegration::openUnderCursor()
         return;
     }
     d->m_openUnderCursor = true;
-
+    #if PLASMA_WITH_WAYLAND
     if (d->m_shellSurface) {
         d->m_shellSurface->open_under_cursor();
     }
+    #endif
 }
 
 #include "moc_plasmashellwaylandintegration.cpp"

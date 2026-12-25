@@ -108,12 +108,14 @@ ThemePrivate::ThemePrivate(QObject *parent)
     QObject::connect(updateNotificationTimer, &QTimer::timeout, this, &ThemePrivate::notifyOfChanged);
 
     if (QPixmap::defaultDepth() > 8) {
+    #if PLASMA_WITH_WAYLAND
         // watch for background contrast effect property changes as well
         if (!s_blurEffectWatcher) {
             s_blurEffectWatcher = new BlurEffectWatcher();
         }
 
         QObject::connect(s_blurEffectWatcher, &BlurEffectWatcher::effectChanged, selectorsUpdateTimer, qOverload<>(&QTimer::start));
+    #endif
     }
     QCoreApplication::instance()->installEventFilter(this);
 

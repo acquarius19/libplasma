@@ -64,11 +64,18 @@ find_package(KF6 ${KF6_MIN_VERSION} REQUIRED
         ColorScheme
 )
 
+option(WITH_WAYLAND "Build Wayland protocol integration" OFF)
+
 # Wayland features
-find_package(PlasmaWaylandProtocols 1.10.0 REQUIRED)
-find_package(Qt6WaylandClient ${QT_MIN_VERSION} REQUIRED CONFIG)
-find_package(Wayland 1.9 REQUIRED Client)
-find_package(WaylandProtocols 1.46 REQUIRED)
+if(WITH_WAYLAND)
+    find_package(PlasmaWaylandProtocols 1.10.0 REQUIRED)
+    find_package(Qt6WaylandClient ${QT_MIN_VERSION} REQUIRED CONFIG)
+    find_package(Wayland 1.9 REQUIRED Client)
+    find_package(WaylandProtocols 1.46 REQUIRED)
+    add_compile_definitions(PLASMA_WITH_WAYLAND=1)
+else()
+    add_compile_definitions(PLASMA_WITH_WAYLAND=0)
+endif()
 
 if(ENABLE_ACTIVITIES)
     find_package(PlasmaActivities ${PROJECT_DEP_VERSION} REQUIRED)

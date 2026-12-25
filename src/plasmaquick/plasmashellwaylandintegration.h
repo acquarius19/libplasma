@@ -10,8 +10,27 @@
 #include <QObject>
 #include <QPoint>
 #include <memory>
-
+#if PLASMA_WITH_WAYLAND
 #include "qwayland-plasma-shell.h"
+#else
+namespace QtWayland {
+namespace org_kde_plasma_surface {
+enum panel_behavior {
+    panel_behavior_windows_go_below,
+    panel_behavior_always_visible,
+};
+enum role {
+    role_appletpopup,
+    role_panel,
+    role_tooltip,
+    role_notification,
+    role_onscreendisplay,
+    role_criticalnotification,
+    role_normal,
+};
+}
+}
+#endif
 
 #include <plasmaquick/plasmaquick_export.h>
 

@@ -28,7 +28,7 @@ target_link_libraries(corebindingsplugin PRIVATE
         KF6::I18nQml
         Plasma::Plasma
         Plasma::PlasmaQuick
-        Wayland::Client
+	$<$<BOOL:${WITH_WAYLAND}>:Wayland::Client>
 )
 
 ecm_finalize_qml_module(corebindingsplugin DESTINATION ${KDE_INSTALL_QMLDIR})

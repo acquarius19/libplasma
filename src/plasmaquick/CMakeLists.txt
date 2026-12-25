@@ -71,12 +71,14 @@ target_sources(PlasmaQuick PRIVATE
     plasmaquick.h
 )
 
-qt_generate_wayland_protocol_client_sources(PlasmaQuick
-    PRIVATE_CODE
-    FILES
-        "${PLASMA_WAYLAND_PROTOCOLS_DIR}/plasma-shell.xml"
-        "${Wayland_DATADIR}/wayland.xml"
-)
+if(WITH_WAYLAND)
+    qt_generate_wayland_protocol_client_sources(PlasmaQuick
+        PRIVATE_CODE
+        FILES
+            "${PLASMA_WAYLAND_PROTOCOLS_DIR}/plasma-shell.xml"
+            "${Wayland_DATADIR}/wayland.xml"
+    )
+endif()
 
 ecm_qt_declare_logging_category(PlasmaQuick
     HEADER debug_p.h
@@ -111,8 +113,8 @@ target_link_libraries(PlasmaQuick
     PRIVATE
         Qt6::Svg
         Qt6::GuiPrivate
-        Qt6::WaylandClient
-        Wayland::Client
+	$<$<BOOL:${WITH_WAYLAND}>:Qt6::WaylandClient>
+        $<$<BOOL:${WITH_WAYLAND}>:Wayland::Client>
         KF6::ConfigGui
         KF6::ConfigQml
         KF6::I18n

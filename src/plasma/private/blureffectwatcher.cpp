@@ -6,13 +6,15 @@
 
 #include "blureffectwatcher_p.h"
 
+#if PLASMA_WITH_WAYLAND
 #include <QWaylandClientExtensionTemplate>
-
 #include "qwayland-ext-background-effect-v1.h"
+#endif
 
 namespace Plasma
 {
 
+#if PLASMA_WITH_WAYLAND
 class BackgroundEffectManager : public QWaylandClientExtensionTemplate<BackgroundEffectManager>, public QtWayland::ext_background_effect_manager_v1
 {
     Q_OBJECT
@@ -46,10 +48,12 @@ public:
 Q_SIGNALS:
     void capabilitiesChanged();
 };
+#endif
 
 BlurEffectWatcher::BlurEffectWatcher(QObject *parent)
     : QObject(parent)
 {
+    #if PLASMA_WITH_WAYLAND
     // TODO: New KWindowEffects APIs are needed.
     static bool insideKwin = QGuiApplication::platformName() == QLatin1String("wayland-org.kde.kwin.qpa");
     if (insideKwin) {
@@ -62,6 +66,7 @@ BlurEffectWatcher::BlurEffectWatcher(QObject *parent)
         });
         m_effectActive = m_backgroundEffectManager->m_supportsBlur;
     }
+    #endif
 }
 
 BlurEffectWatcher::~BlurEffectWatcher()
@@ -70,7 +75,11 @@ BlurEffectWatcher::~BlurEffectWatcher()
 
 bool BlurEffectWatcher::isEffectActive() const
 {
+#if PLASMA_WITH_WAYLAND
     return m_effectActive;
+#else
+    return false;
+#endif
 }
 
 } // namespace Plasma

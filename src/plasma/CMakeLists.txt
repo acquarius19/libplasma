@@ -60,11 +60,13 @@ target_sources(Plasma PRIVATE
     private/blureffectwatcher_p.h
 )
 
-qt6_generate_wayland_protocol_client_sources(Plasma
-    PRIVATE_CODE
-    FILES
-        ${WaylandProtocols_DATADIR}/staging/ext-background-effect/ext-background-effect-v1.xml
-)
+if(WITH_WAYLAND)
+    qt6_generate_wayland_protocol_client_sources(Plasma
+        PRIVATE_CODE
+        FILES
+            ${WaylandProtocols_DATADIR}/staging/ext-background-effect/ext-background-effect-v1.xml
+    )
+endif()
 
 ecm_qt_declare_logging_category(Plasma
     HEADER debug_p.h
@@ -95,7 +97,7 @@ PUBLIC
     KF6::KirigamiPlatform
 PRIVATE
     Qt6::Quick
-    Qt6::WaylandClient
+    $<$<BOOL:${WITH_WAYLAND}>:Qt6::WaylandClient>
     KF6::ConfigGui
     KF6::ColorScheme
     KF6::ConfigQml

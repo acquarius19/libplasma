@@ -10,9 +10,15 @@
 #include <QGuiApplication>
 #include <QObject>
 
+#if PLASMA_WITH_WAYLAND
+#include <memory>
+#endif
+
 namespace Plasma
 {
+#if PLASMA_WITH_WAYLAND
 class BackgroundEffectManager;
+#endif
 
 class BlurEffectWatcher : public QObject
 {
@@ -28,8 +34,10 @@ Q_SIGNALS:
     void effectChanged(bool on);
 
 private:
+#if PLASMA_WITH_WAYLAND
     std::unique_ptr<BackgroundEffectManager> m_backgroundEffectManager;
     bool m_effectActive = false;
+#endif
 };
 
 } // namespace Plasma
